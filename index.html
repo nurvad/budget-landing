@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16211d">
+<title>Семейный бюджет — прототип</title>
+<style>
+  :root{
+    --ink:#16211d;
+    --ink-2:#22332c;
+    --paper:#f2efe8;
+    --card:#fffdf8;
+    --line:#ddd7ca;
+    --muted:#65706a;
+    --accent:#1f5f4e;
+    --accent-2:#2f7d68;
+    --good:#1f7a4d;
+    --good-soft:#e1eee7;
+    --bad:#b23a2b;
+    --bad-soft:#f7e4df;
+    --warn:#9a6a10;
+    --warn-soft:#f6ecd8;
+    --shadow:0 18px 40px rgba(20,30,26,.14);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Segoe UI","SF Pro Text",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;
+    line-height:1.45;
+    min-height:100vh;
+  }
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  :focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+
+  .app{
+    min-height:100vh;
+    display:flex;flex-direction:column;
+    max-width:460px;margin:0 auto;
+    background:var(--paper);
+    box-shadow:0 0 0 1px rgba(22,33,29,.06), 0 24px 60px rgba(22,33,29,.10);
+  }
+
+  header.top{
+    position:sticky;top:0;z-index:5;
+    background:rgba(242,239,232,.96);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    padding:10px 14px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .brand-mark{
+    width:30px;height:30px;border-radius:9px;flex:none;
+    background:var(--ink);color:#e9ede8;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:16px;
+  }
+  .brand-text{display:flex;flex-direction:column;line-height:1.15}
+  .brand-text b{font-size:14px;font-weight:700;letter-spacing:.2px}
+  .brand-text small{font-size:11px;color:var(--muted);margin-top:1px}
+  .phone-note{
+    margin-left:auto;
+    font-size:11px;color:var(--accent-2);background:var(--good-soft);
+    border:1px solid #cfe0d5;border-radius:999px;padding:4px 9px;
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  }
+  .phone-note svg{width:11px;height:11px;flex:none}
+
+  .month-switch{
+    display:flex;gap:6px;padding:12px 12px 4px;
+  }
+  .month-pill{
+    flex:1;min-width:0;
+    padding:9px 4px;border-radius:11px;
+    background:var(--card);border:1px solid var(--line);
+    color:var(--muted);font-weight:600;font-size:12px;
+    text-align:center;transition:background .12s,color .12s,border-color .12s,transform .05s;
+  }
+  .month-pill[aria-pressed="true"]{
+    background:var(--ink);color:#e9ede8;border-color:var(--ink);
+  }
+  .month-pill:active{transform:scale(.97)}
+
+  main{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 12px 30px}
+
+  .hero{
+    background:linear-gradient(165deg,#1d2d25 0%,#15241d 100%);
+    color:#f1f4ef;border-radius:18px;padding:16px 16px 14px;
+    box-shadow:var(--shadow);
+  }
+  .hero-label{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#8fa79a;
+    font-weight:700;
+  }
+  .hero-label .badge{
+    font-size:10.5px;font-weight:700;letter-spacing:.3px;
+    padding:3px 8px;border-radius:999px;text-transform:none;
+    background:rgba(255,255,255,.12);color:#d6e8d6;border:1px solid rgba(255,255,255,.18);
+  }
+  .hero-value{
+    margin:10px 0 2px;
+    font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.5px;
+  }
+  .hero-sub{
+    font-size:12.5px;color:#b8c4ba;margin:0 0 14px;
+  }
+  .progress{
+    height:9px;border-radius:6px;background:rgba(255,255,255,.16);overflow:hidden;
+  }
+  .progress-bar{
+    height:100%;border-radius:6px;
+    background:linear-gradient(90deg,#5fd0a0,#a9e6b5);
+    width:0%;transition:width .5s ease;
+  }
+  .progress-legend{
+    display:flex;justify-content:space-between;gap:8px;
+    margin-top:6px;font-size:11px;color:#a8b5aa;
+  }
+  .progress-legend b{color:#e7efe5;font-weight:600}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 12px 11px;box-shadow:0 1px 2px rgba(20,30,26,.05);
+  }
+  .card .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+  .card .v{font-size:20px;font-weight:800;letter-spacing:-.3px;margin-top:3px}
+  .card .d{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .card.accent{background:var(--good-soft);border-color:#cfe0d5}
+  .card.accent .v{color:var(--good)}
+  .card.bad{background:var(--bad-soft);border-color:#eccdc5}
+  .card.bad .v{color:var(--bad)}
+  .card.neutral .v{color:var(--ink)}
+
+  section.panel{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:13px 12px;
+  }
+  section.panel h2{
+    margin:0 0 4px;font-size:13px;font-weight:800;letter-spacing:.2px;color:var(--ink-2);
+    display:flex;align-items:center;gap:8px;
+  }
+  section.panel h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent-2);flex:none}
+  section.panel .hint{font-size:11.5px;color:var(--muted);margin:0 0 10px}
+  ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  li.row{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 10px;border-radius:10px;background:#faf8f2;border:1px solid var(--line-soft,#ece7dc);
+  }
+  li.row .name{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.25}
+  li.row .name small{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top:1px}
+  li.row .amt{font-size:14px;font-weight:800;white-space:nowrap}
+  li.row .amt.over{color:var(--bad)}
+  li.row .amt.fact{color:var(--ink-2)}
+
+  .foot{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:2px 4px 4px;font-size:11px;color:var(--muted);
+  }
+  .foot .dot{width:6px;height:6px;border-radius:50%;background:#a8b39d;flex:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="brand-mark">Б</span>
+    <div class="brand-text">
+      <b>Семейный бюджет</b>
+      <small>прототип приложения</small>
+    </div>
+    <span class="phone-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><line x1="11" y1="18.5" x2="13" y2="18.5"/></svg>
+      телефон
+    </span>
+  </header>
+
+  <div class="month-switch" role="tablist" aria-label="Выбор месяца">
+    <button class="month-pill" role="tab" data-month="oct" aria-pressed="false">Октябрь</button>
+    <button class="month-pill" role="tab" data-month="nov" aria-pressed="false">Ноябрь</button>
+    <button class="month-pill" role="tab" data-month="dec" aria-pressed="true">Декабрь</button>
+  </div>
+
+  <main>
+    <section class="hero" aria-label="Итоги месяца">
+      <div class="hero-label">
+        <span id="heroBadge">Свободно по плану</span>
+        <span class="badge" id="heroMonth">декабрь 2026</span>
+      </div>
+      <div class="hero-value" id="heroValue">45 450,39 ₽</div>
+      <p class="hero-sub" id="heroSub">остаток до конца месяца · 13 дн.</p>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="81">
+        <div class="progress-bar" id="heroBar"></div>
+      </div>
+      <div class="progress-legend">
+        <span>план <b id="barPlan">231 834 ₽</b></span>
+        <span>факт <b id="barFact">186 383,61 ₽</b></span>
+      </div>
+    </section>
+
+    <div class="grid" aria-label="Ключевые показатели">
+      <div class="card accent">
+        <div class="k">Доходы</div>
+        <div class="v" id="vIncome">247 000 ₽</div>
+        <div class="d" id="vIncomeDetail">Зарплата + Хобби</div>
+      </div>
+      <div class="card">
+        <div class="k">Баланс</div>
+        <div class="v" id="vBalance">+75 616,39 ₽</div>
+        <div class="d" id="vAfterSavings">после сбережений +60 616,39 ₽</div>
+      </div>
+      <div class="card">
+        <div class="k">В день</div>
+        <div class="v" id="vDay">2 727 ₽</div>
+        <div class="d" id="vWeek">в неделю 19 089 ₽</div>
+      </div>
+      <div class="card">
+        <div class="k">Прогноз</div>
+        <div class="v" id="vForecast">295 161 ₽</div>
+        <div class="d" id="vForecastNote">по темпам за 18 дн.</div>
+      </div>
+      <div class="card">
+        <div class="k">Сбережения</div>
+        <div class="v" id="vSavings">15 000 ₽</div>
+        <div class="d" id="vSavingsNote">норма 6,1% · план 25 000 ₽</div>
+      </div>
+      <div class="card">
+        <div class="k">Норма доходов</div>
+        <div class="v" id="vRate">6,1%</div>
+        <div class="d" id="vRateNote">сбережения от доходов</div>
+      </div>
+    </div>
+
+    <section class="panel" aria-label="Статьи с перерасходом">
+      <h2><span class="dot"></span>Статьи с перерасходом</h2>
+      <p class="hint" id="overHint">7 статей · перерасход 25 074 ₽ суммарно</p>
+      <ul class="list" id="overList"></ul>
+    </section>
+
+    <section class="panel" aria-label="Источники дохода">
+      <h2><span class="dot"></span>Доходы</h2>
+      <ul class="list" id="incomeList"></ul>
+    </section>
+
+    <div class="foot">
+      <span class="dot"></span>
+      <span id="footNote">Данные — из «Семейный-бюджет.xlsx» · декабрь 2026 · прототип</span>
+    </div>
+  </main>
+</div>
+
+<script>
+const DATA = {
+  oct: {
+    label: "Октябрь", sub: "октябрь 2026",
+    plan: 229334.00, fact: 254574.10, savingsPlan: 25000.00, savingsFact: 0,
+    planExp: 204334.00, factExp: 254574.10, available: -50240.10, delta: -25240.10,
+    income: 302776, incomeItems: [["Зарплата",237000],["Дивиденды",10000],["Возвраты/Возмещения",4076],["Другое",51700]],
+    balance: 48201.90, afterSavings: 48201.90, savingsRate: 0.0,
+    dayRate: 0, weekRate: 0, daysCount: 31, dataThrough: 31,
+    forecast: 254574.10,
+    overCount: 5, overSum: 65739.50,
+    over: [
+      ["Кредит/Ипотека/Долги","Налоги/Кредиты",65329,103060,37731.00],
+      ["Продукты","Жизнедеятельность",20000,29557,9557.00],
+      ["Парикмахерская/Салоны","Жизнедеятельность",8000,9055,1055.00],
+      ["Ремонт Квартиры","Разное",15000,32058.50,17058.50],
+      ["Лекарства","Здоровье",500,838,338.00]
+    ]
+  },
+  nov: {
+    label: "Ноябрь", sub: "ноябрь 2026",
+    plan: 227234.00, fact: 404939.24, savingsPlan: 25000.00, savingsFact: 0,
+    planExp: 202234.00, factExp: 404939.24, available: -202705.24, delta: -177705.24,
+    income: 279200, incomeItems: [["Зарплата",237000],["Хобби",6500],["Возвраты/Возмещения",30000],["Другое",5700]],
+    balance: -125739.24, afterSavings: -125739.24, savingsRate: 0.0,
+    dayRate: 0, weekRate: 0, daysCount: 30, dataThrough: 30,
+    forecast: 404939.24,
+    overCount: 12, overSum: 183690.24,
+    over: [
+      ["Кредит/Ипотека/Долги","Налоги/Кредиты",65329,147097.18,81768.18],
+      ["Продукты","Жизнедеятельность",20000,35981.87,15981.87],
+      ["Бензин","Транспорт",10000,10442.08,442.08],
+      ["Ремонт Квартиры","Разное",10000,82475,72475.00],
+      ["Коммунальные платежи","Бытовые расходы",9000,9277.11,277.11],
+      ["Парикмахерская/Салоны","Жизнедеятельность",8000,10300,2300.00],
+      ["Корм","Животные",7900,7950,50.00],
+      ["Интернет","Бытовые расходы",1035,1060,25.00],
+      ["Яндекс музыка","Подписки",500,3040,2540.00],
+      ["Лекарства","Здоровье",500,1574,1074.00],
+      ["Телефон","Бытовые расходы",450,942,492.00],
+      ["Подарки","Подарки/Благотворительность",3000,9265,6265.00]
+    ]
+  },
+  dec: {
+    label: "Декабрь", sub: "декабрь 2026",
+    plan: 231834.00, fact: 186383.61, savingsPlan: 25000.00, savingsFact: 15000.00,
+    planExp: 206834.00, factExp: 171383.61, available: 35450.39, delta: 45450.39,
+    income: 247000, incomeItems: [["Зарплата",237000],["Хобби",10000]],
+    balance: 75616.39, afterSavings: 60616.39, savingsRate: 6.1,
+    dayRate: 2727, weekRate: 19089, daysCount: 31, dataThrough: 18,
+    forecast: 295160.66,
+    overCount: 7, overSum: 25073.56,
+    over: [
+      ["Кредит/Ипотека/Долги","Налоги/Кредиты",65329,66000,671.00],
+      ["Продукты","Жизнедеятельность",20000,31699.56,11699.56],
+      ["На сберегательные счета","Сбережения",10000,15000,5000.00],
+      ["Автобус/Такси/Метро","Транспорт",6920,8642,1722.00],
+      ["Одежда","Жизнедеятельность",5000,9500,4500.00],
+      ["Уходовые средства","Жизнедеятельность",2000,3356,1356.00],
+      ["Интернет","Бытовые расходы",1035,1160,125.00]
+    ]
+  }
+};
+
+const $ = id => document.getElementById(id);
+
+function fmt(n, digits) {
+  const d = digits !== undefined ? digits : 2;
+  const abs = Math.abs(n);
+  const s = abs.toLocaleString('ru-RU', {minimumFractionDigits: d, maximumFractionDigits: d});
+  return (n < 0 ? '−' : '') + s + ' ₽';
+}
+function fmtInt(n) {
+  return Math.abs(n).toLocaleString('ru-RU', {minimumFractionDigits: 0, maximumFractionDigits: 0}) + ' ₽';
+}
+function plural(n, one, few, many) {
+  const mod100 = Math.abs(n) % 100, mod10 = Math.abs(n) % 10;
+  if (mod100 >= 11 && mod100 <= 19) return many;
+  if (mod10 === 1) return one;
+  if (mod10 >= 2 && mod10 <= 4) return few;
+  return many;
+}
+
+function daysLeft(d) { return Math.max(1, d.daysCount - d.dataThrough); }
+
+function render(monthKey) {
+  const d = DATA[monthKey];
+  if (!d) return;
+
+  const over = d.delta < -0.005;
+  const heroBadge = $('heroBadge'), heroValue = $('heroValue'), heroSub = $('heroSub'), heroMonth = $('heroMonth');
+  heroMonth.textContent = d.sub;
+
+  const stateOver = d.available < -0.005;
+
+  heroBadge.textContent = stateOver ? 'Перерасход по плану' : 'Свободно по плану';
+  heroValue.textContent = over ? fmt(Math.abs(d.delta)) : fmt(d.delta);
+  const left = daysLeft(d);
+  if (stateOver) {
+    heroSub.textContent = 'по плану превышено на ' + fmtInt(Math.abs(d.available));
+  } else {
+    heroSub.textContent = 'остаток до конца месяца · ' + left + ' ' + plural(left, 'день', 'дня', 'дней');
+  }
+
+  const progPct = d.plan > 0 ? Math.min(100, Math.round(d.fact / d.plan * 100)) : 0;
+  $('heroBar').style.width = progPct + '%';
+  $('heroBar').parentElement.setAttribute('aria-valuenow', String(progPct));
+  $('barPlan').textContent = fmtInt(d.plan);
+  $('barFact').textContent = fmt(d.fact);
+
+  $('vIncome').textContent = fmtInt(d.income);
+  const incomeList = d.incomeItems.map(([name, val]) =>
+    `<li class="row"><div class="name">${escapeHtml(name)}</div><div class="amt fact">${fmtInt(val)}</div></li>`
+  );
+  $('incomeList').innerHTML = incomeList.join('');
+  $('vIncomeDetail').textContent = d.incomeItems.map(([name]) => name).join(' + ');
+
+  $('vBalance').textContent = (d.balance >= 0 ? '+' : '−') + fmtInt(Math.abs(d.balance));
+  $('vBalance').style.color = d.balance >= 0 ? 'var(--good)' : 'var(--bad)';
+  $('vAfterSavings').textContent = 'после сбережений ' + (d.afterSavings >= 0 ? '+' : '−') + fmtInt(Math.abs(d.afterSavings));
+
+  if (stateOver || d.available <= 0) {
+    $('vDay').textContent = '0 ₽';
+    $('vWeek').textContent = 'в неделю 0 ₽';
+  } else {
+    $('vDay').textContent = fmtInt(d.dayRate);
+    $('vWeek').textContent = 'в неделю ' + fmtInt(d.weekRate);
+  }
+
+  $('vForecast').textContent = fmtInt(d.forecast);
+  const dLeft = daysLeft(d);
+  const dPassed = d.dataThrough;
+  $('vForecastNote').textContent = 'по темпам за ' + dPassed + ' ' + plural(dPassed, 'день', 'дня', 'дней') + ' · осталось ' + dLeft + ' ' + plural(dLeft, 'день', 'дня', 'дней');
+
+  $('vSavings').textContent = fmtInt(d.savingsFact);
+  $('vSavingsNote').textContent = 'норма ' + d.savingsRate.toLocaleString('ru-RU', {minimumFractionDigits:1, maximumFractionDigits:1}) + '% · план ' + fmtInt(d.savingsPlan);
+  $('vRate').textContent = d.savingsRate.toLocaleString('ru-RU', {minimumFractionDigits:1, maximumFractionDigits:1}) + '%';
+  $('vRateNote').textContent = 'сбережения от доходов · план ' + fmtInt(d.savingsPlan);
+
+  $('overHint').textContent = d.overCount + ' ' + plural(d.overCount, 'статья', 'статьи', 'статей') + ' · перерасход ' + fmtInt(d.overSum) + ' суммарно';
+  const rows = d.over.map(([name, group, plan, fact, over]) =>
+    `<li class="row"><div class="name">${escapeHtml(name)}<small>${escapeHtml(group)} · план ${fmtInt(plan)} · факт ${fmt(fact)}</small></div><div class="amt over">+${fmtInt(over)}</div></li>`
+  );
+  $('overList').innerHTML = rows.join('');
+
+  $('footNote').textContent = 'Данные — из «Семейный-бюджет.xlsx» · ' + d.sub + ' · прототип';
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+document.querySelectorAll('.month-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.month-pill').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    render(btn.dataset.month);
+  });
+});
+
+render('dec');
+</script>
+</body>
+</html>
